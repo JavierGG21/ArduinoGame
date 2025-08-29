@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicios Interactivos de Arduino</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .page {
+            display: none;
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h1 {
+            color: #1a237e;
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        #timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(0, 121, 107, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+
+        /* Layout principal con panel de cards a la derecha */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            width: 100%;
+            min-height: 70vh;
+        }
+
+        .content-area {
+            flex: 1;
+            max-width: 900px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .cards-panel {
+            background-color: #ffffff;
+            border: 2px solid #b0bec5;
+            border-radius: 15px;
+            padding: 20px;
+            width: 320px;
+            min-width: 320px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-height: 80vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        .cards-panel h2 {
+            margin-top: 0;
+            color: #37474f;
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding-top: 10px;
+        }
+
+        /* Estilos para el ejercicio 1 - Componentes */
+        .arduino-board {
+            position: relative;
+            width: 700px;
+            max-width: 100%;
+            border: 4px solid #1a237e;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            padding: 10px;
+            background-color: white;
+        }
+
+        .arduino-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .drop-zone {
+            position: absolute;
+            width: 130px;
+            height: 40px;
+            border: 2px dashed #6200ea;
+            background-color: rgba(255, 255, 255, 0.8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            color: #6200ea;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .drop-zone:hover {
+            background-color: rgba(98, 0, 234, 0.2);
+            border-style: solid;
+        }
+
+        .drop-zone.dragover {
+            border-color: #388e3c;
+            background-color: rgba(56, 142, 60, 0.2);
+        }
+
+        .drop-zone.matched {
+            background-color: #4caf50;
+            color: white;
+            border: 2px solid #388e3c;
+            cursor: default;
+        }
+
+        /* Estilos para el ejercicio 2 - Modelos Arduino */
+        .models-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            padding: 20px;
+            justify-items: center;
+            width: 100%;
+        }
+
+        .model-drop-zone {
+            border: 2px dashed #6200ea;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 250px;
+            min-height: 300px;
+            background-color: rgba(255,255,255,0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .model-drop-zone:hover {
+            background-color: rgba(98, 0, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .model-drop-zone.dragover {
+            border-color: #388e3c;
+            background-color: rgba(56, 142, 60, 0.2);
+        }
+
+        .model-drop-zone.matched {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-color: #4caf50;
+        }
+
+        .model-drop-zone img {
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: contain;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+        }
+
+        /* Estilos para el ejercicio 3 - Componentes Externos */
+        .components-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            padding: 20px;
+            justify-items: center;
+            width: 100%;
+        }
+
+        .component-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        .component-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .component-drop-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 3px dashed #9c27b0;
+            border-radius: 12px;
+            background-color: rgba(156, 39, 176, 0.05);
+            transition: all 0.3s ease;
+            min-height: 200px;
+            justify-content: center;
+        }
+
+        .component-drop-zone:hover {
+            border-color: #7b1fa2;
+            background-color: rgba(156, 39, 176, 0.1);
+        }
+
+        .component-drop-zone.dragover {
+            border-color: #4caf50;
+            background-color: rgba(76, 175, 80, 0.15);
+            transform: scale(1.02);
+        }
+
+        .component-drop-zone.matched {
+            border-color: #4caf50;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-style: solid;
+        }
+
+        .component-drop-zone img {
+            max-width: 120px;
+            max-height: 120px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            padding: 5px;
+            background-color: white;
+        }
+
+        .component-name-placeholder {
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #4caf50;
+            background-color: rgba(76, 175, 80, 0.1);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            width: 100%;
+            text-align: center;
+        }
+
+        .card {
+            background-color: #6200ea;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: grab;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, opacity 0.2s ease;
+            user-select: none;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .card:active {
+            cursor: grabbing;
+        }
+
+        .card.hidden {
+            display: none;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .extra-card {
+            background: linear-gradient(45deg, #9c27b0, #673ab7);
+            border: none;
+            box-shadow: 0 4px 8px rgba(156, 39, 176, 0.3);
+        }
+
+        .extra-card:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 12px rgba(156, 39, 176, 0.4);
+        }
+
+        /* Botones */
+        .btn {
+            background: linear-gradient(45deg, #6200ea, #3f51b5);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            margin: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        /* Mensajes de finalización */
+        .completion-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(76, 175, 80, 0.95);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            display: none;
+            line-height: 1.5;
+            max-width: 500px;
+        }
+
+        .completion-message h2 {
+            margin: 0 0 20px 0;
+            font-size: 2.5rem;
+        }
+
+        /* Animación para el botón de inicio */
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .start-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(76,175,80,0.5);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .content-area {
+                width: 100%;
+                max-width: none;
+            }
+
+            .cards-panel {
+                width: 90%;
+                max-width: 600px;
+                position: static;
+                max-height: none;
+                order: 2;
+            }
+
+            .models-grid,
+            .components-grid {
+                order: 1;
+            }
+
+            .arduino-board {
+                order: 1;
+            }
+
+            .cards-container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .card {
+                width: auto;
+                min-width: 150px;
+            }
+
+            #timer {
+                position: static;
+                margin: 20px auto;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .models-grid,
+            .components-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+                margin: 0 auto;
+            }
+
+            .cards-container {
+                flex-direction: column;
+            }
+
+            .card {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="timer" style="display: none;">Tiempo: 00:00</div>
+
+    <!-- Página de Inicio -->
+    <div class="page active" id="start-page">
+        <div style="text-align: center; max-width: 800px; margin: 0 auto; padding: 40px;">
+            <h1 style="font-size: 3.5rem; margin-bottom: 20px; background: linear-gradient(45deg, #6200ea, #3f51b5); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+            Ejercicios Interactivos de Arduino
+            </h1>
+            
+            <div style="background: white; border-radius: 20px; padding: 40px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); margin: 40px 0;">
+                <h2 style="color: #37474f; margin-bottom: 30px; font-size: 2rem;">¿Estás listo para el desafío? 🚀</h2>
+                
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin: 40px 0; text-align: left;">
+                    <div style="background: linear-gradient(135deg, #6200ea, #7c4dff); color: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(98,0,234,0.3);">
+                        <h3 style="margin: 0 0 15px 0; font-size: 1.3rem;">🔧 Ejercicio 1</h3>
+                        <p style="margin: 0; opacity: 0.9;">Identifica los componentes internos de la placa Arduino UNO</p>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #3f51b5, #5c6bc0); color: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(63,81,181,0.3);">
+                        <h3 style="margin: 0 0 15px 0; font-size: 1.3rem;">🏷️ Ejercicio 2</h3>
+                        <p style="margin: 0; opacity: 0.9;">Clasifica los diferentes modelos de placas Arduino</p>
+                    </div>
+                    
+                    <div style="background: linear-gradient(135deg, #9c27b0, #ba68c8); color: white; padding: 25px; border-radius: 15px; box-shadow: 0 4px 15px rgba(156,39,176,0.3);">
+                        <h3 style="margin: 0 0 15px 0; font-size: 1.3rem;">🔌 Ejercicio 3</h3>
+                        <p style="margin: 0; opacity: 0.9;">Identifica componentes externos de Arduino</p>
+                    </div>
+                </div>
+                
+                <div style="background: rgba(98,0,234,0.1); border-radius: 15px; padding: 25px; margin: 30px 0;">
+                    <h3 style="color: #6200ea; margin: 0 0 15px 0; font-size: 1.4rem;">⏱️ Instrucciones</h3>
+                    <ul style="text-align: left; color: #555; font-size: 1.1rem; line-height: 1.6; margin: 0; padding-left: 25px;">
+                        <li>Los <strong>3 ejercicios serán cronometrados</strong> ⏰</li>
+                        <li>Arrastra las etiquetas hacia las zonas correctas</li>
+                        <li>El tiempo se medirá de forma <strong>continua</strong> durante todos los ejercicios</li>
+                        <li>¡Tómate tu tiempo para leer bien antes de comenzar! 📚</li>
+                    </ul>
+                </div>
+                
+                <button class="btn start-btn" onclick="startGame()" style="font-size: 1.5rem; padding: 20px 40px; margin-top: 30px; background: linear-gradient(45deg, #4caf50, #66bb6a); box-shadow: 0 6px 20px rgba(76,175,80,0.4); animation: pulse 2s infinite;">
+                    🚀 ¡COMENZAR EJERCICIOS!
+                </button>
+                
+                <p style="margin-top: 20px; color: #888; font-style: italic;">
+                    💡 Tip: Cuando presiones "Comenzar", el cronómetro iniciará y correrá durante los 3 ejercicios
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página 1: Componentes de Arduino -->
+    <div class="page" id="page1">
+        <h1>🎯 Ejercicio 1: Identifica los componentes de Arduino</h1>
+        <p style="text-align: center; font-size: 1.2rem; color: #555; margin-bottom: 30px;">
+            Arrastra las etiquetas hacia los componentes correctos de la placa Arduino
+        </p>
+        
+        <div class="main-container">
+            <div class="content-area">
+                <div class="arduino-board">
+                    <img src="https://www.pngfind.com/pngs/m/269-2692364_arduino-placa-arduino-uno-png-transparent-png.png" class="arduino-img" alt="Arduino UNO" />
+                    
+                    <div class="drop-zone" data-label="Botón Reset" style="top: 2.5%; left: 10%;"></div>
+                    <div class="drop-zone" data-label="Puerto USB" style="top: 20%; left: 5%;"></div>
+                    <div class="drop-zone" data-label="Fuente alimentación externa" style="top: 75%; left: 5%;"></div>
+                    <div class="drop-zone" data-label="Microcontrolador" style="top: 55%; left: 58%;"></div>
+                    <div class="drop-zone" data-label="Pines digitales" style="top: 5%; left: 65%;"></div>
+                    <div class="drop-zone" data-label="Pines analógicos" style="top: 75%; left: 70%;"></div>
+                    <div class="drop-zone" data-label="Conectores de alimentación" style="top: 75%; left: 45%;"></div>
+                </div>
+            </div>
+
+            <div class="cards-panel">
+                <h2>Componentes</h2>
+                <div class="cards-container">
+                    <div class="card" draggable="true" data-label="Botón Reset">Botón Reset</div>
+                    <div class="card" draggable="true" data-label="Puerto USB">Puerto USB</div>
+                    <div class="card" draggable="true" data-label="Fuente alimentación externa">Fuente alimentación externa</div>
+                    <div class="card" draggable="true" data-label="Microcontrolador">Microcontrolador</div>
+                    <div class="card" draggable="true" data-label="Pines digitales">Pines digitales</div>
+                    <div class="card" draggable="true" data-label="Pines analógicos">Pines analógicos</div>
+                    <div class="card" draggable="true" data-label="Conectores de alimentación">Conectores de alimentación</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página 2: Modelos de Arduino -->
+    <div class="page" id="page2">
+        <h1>🏷️ Ejercicio 2: Identifica los modelos de Arduino</h1>
+        <p style="text-align: center; font-size: 1.2rem; color: #555; margin-bottom: 30px;">
+            Arrastra el nombre correcto de cada modelo hacia su imagen correspondiente
+        </p>
+
+        <div class="main-container">
+            <div class="content-area">
+                <div class="models-grid">
+                    <div class="model-drop-zone" data-label="Arduino UNO">
+                        <img src="https://www.hwlibre.com/wp-content/uploads/2019/11/arduino-uno.jpg.webp" alt="Arduino UNO">
+                    </div>
+                    <div class="model-drop-zone" data-label="Arduino Nano">
+                        <img src="https://www.steren.com.mx/media/catalog/product/cache/bb0cad18a6adb5d17b0efd58f4201a2f/image/19451d1f6/placa-de-desarrollo-nano.jpg" alt="Arduino Nano">
+                    </div>
+                    <div class="model-drop-zone" data-label="Arduino Mega">
+                        <img src="https://m.media-amazon.com/images/I/61sr9f-JppL._SX522_.jpg" alt="Arduino Mega">
+                    </div>
+                    <div class="model-drop-zone" data-label="Arduino Due">
+                        <img src="https://static.wixstatic.com/media/5d7833_cf8245f7b369671c12f120f8380a346b.jpg/v1/fill/w_650,h_347,al_c,lg_1,q_80,enc_avif,quality_auto/5d7833_cf8245f7b369671c12f120f8380a346b.jpg" alt="Arduino Due">
+                    </div>
+                    <div class="model-drop-zone" data-label="Arduino MKRZero">
+                        <img src="https://ce8dc832c.cloudimg.io/v7/_cdn_/45/1A/80/00/0/565588_1.jpg?width=640&height=480&wat=1&wat_url=_tme-wrk_%2Ftme_new.png&wat_scale=100p&ci_sign=235b20de6fa6652268c391243fc42b6b79b2cd34" alt="Arduino MKRZero">
+                    </div>
+                    <div class="model-drop-zone" data-label="Arduino Leonardo">
+                        <img src="https://silicio.mx/media/catalog/product/cache/1/image/650x650/5e06319eda06f020e43594a9c230972d/a/r/ard07251m/Arduino-Leonardo-31.jpg" alt="Arduino Leonardo">
+                    </div>
+                </div>
+            </div>
+
+            <div class="cards-panel">
+                <h2>Modelos de Arduino</h2>
+                <div class="cards-container">
+                    <div class="card" draggable="true" data-label="Arduino UNO">Arduino UNO</div>
+                    <div class="card" draggable="true" data-label="Arduino Nano">Arduino Nano</div>
+                    <div class="card" draggable="true" data-label="Arduino Mega">Arduino Mega</div>
+                    <div class="card" draggable="true" data-label="Arduino Due">Arduino Due</div>
+                    <div class="card" draggable="true" data-label="Arduino MKRZero">Arduino MKRZero</div>
+                    <div class="card" draggable="true" data-label="Arduino Leonardo">Arduino Leonardo</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Página 3: Componentes Externos -->
+    <div class="page" id="page3">
+        <h1>🔧 Ejercicio 3: Componentes Externos de Arduino</h1>
+        <p style="text-align: center; font-size: 1.2rem; color: #555; margin-bottom: 30px;">
+            ¡Último ejercicio! Identifica los componentes que se usan con Arduino
+        </p>
+
+        <div class="main-container">
+            <div class="content-area">
+                <div class="components-grid">
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="Protoboard">
+                            <img src="https://arduino.microlog.es/wp-content/uploads/2021/05/board.jpg" alt="Protoboard">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="LED">
+                            <img src="https://www.taloselectronics.com/cdn/shop/products/paquete_de_40_leds_difusos_5mm_varios_colores_mexico_jalisco_guadalajara_869x869.jpg?v=1593816817" alt="LED">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="Resistencias">
+                            <img src="https://www.geekfactory.mx/wp-content/uploads/resistencia-1-4-de-watt-5-tolerancia-700x700.jpg.webp" alt="Resistencias">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="Jumpers">
+                            <img src="https://www.330ohms.com/cdn/shop/products/photo_OS-00071_Jumper_M-F_20_02_1400x1400.png?v=1598042061" alt="Jumpers">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="Servo Motor">
+                            <img src="https://www.steren.com.mx/media/catalog/product/cache/bb0cad18a6adb5d17b0efd58f4201a2f/image/196043d46/micro-servomotor-con-torque-de-1-8-kgf-cm.jpg" alt="Servo Motor">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="Potenciómetro">
+                            <img src="https://i5.walmartimages.com/asr/f65258c1-8731-4d69-9fce-0cd2925950b0_1.06ccb54665853631a45c6716ea44da9b.jpeg?odnHeight=612&odnWidth=612&odnBg=FFFFFF" alt="Potenciómetro">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-card">
+                        <div class="component-drop-zone" data-label="Push Button">
+                            <img src="https://www.330ohms.com/cdn/shop/products/photo_OS-02752_PushButton_01_1400x1400.png?v=1749690806" alt="Push Button">
+                            <div class="component-name-placeholder"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cards-panel">
+                <h2>Componentes Externos</h2>
+                <div class="cards-container">
+                    <div class="card extra-card" draggable="true" data-label="Servo Motor">Servo Motor</div>
+                    <div class="card extra-card" draggable="true" data-label="Potenciómetro">Potenciómetro</div>
+                    <div class="card extra-card" draggable="true" data-label="Push Button">Push Button</div>
+                    <div class="card extra-card" draggable="true" data-label="Protoboard">Protoboard</div>
+                    <div class="card extra-card" draggable="true" data-label="LED">LED</div>
+                    <div class="card extra-card" draggable="true" data-label="Resistencias">Resistencias</div>
+                    <div class="card extra-card" draggable="true" data-label="Jumpers">Jumpers</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mensajes de finalización -->
+    <div id="completion-message-1" class="completion-message">
+        <h2>¡Excelente! 🎉</h2>
+        <p>Has completado el primer ejercicio.</p>
+        <p><strong>Tiempo del ejercicio: <span id="time-exercise-1"></span></strong></p>
+        <button class="btn" onclick="nextExercise()">Continuar al Ejercicio 2 ➡️</button>
+    </div>
+
+    <div id="completion-message-2" class="completion-message">
+        <h2>🎯 ¡Ejercicio 2 Completado! 🎯</h2>
+        <p>¡Excelente trabajo! Has identificado todos los modelos de Arduino.</p>
+        <p><strong>Tiempo parcial hasta ahora: <span id="partial-total-time"></span></strong></p>
+        <p><strong>Ejercicio 1: <span id="partial-time-1"></span></strong></p>
+        <p><strong>Ejercicio 2: <span id="partial-time-2"></span></strong></p>
+        <div style="margin-top: 20px;">
+            <button class="btn" onclick="goToExercise3()">🔧 Continuar al Ejercicio 3 ➡️</button>
+        </div>
+    </div>
+
+    <div id="completion-message-3" class="completion-message">
+        <h2>🎊 ¡Ejercicio 3 Completado! 🎊</h2>
+        <p>¡Felicitaciones! Has completado TODOS los ejercicios de Arduino.</p>
+        <p style="color: #4caf50; font-size: 1.1rem;">
+            <strong>🧠 ¡Ahora conoces tanto los componentes internos como externos de Arduino!</strong>
+        </p>
+        <div style="margin-top: 25px;">
+            <button class="btn" onclick="showFinalResults()">📊 Ver Resultados Finales</button>
+        </div>
+    </div>
+
+    <div id="completion-message-final" class="completion-message">
+        <h2>🏆 ¡Felicitaciones Finales! 🏆</h2>
+        <p>Has completado <strong>TODOS</strong> los ejercicios de Arduino.</p>
+        <div style="background-color: rgba(255,255,255,0.2); padding: 20px; border-radius: 15px; margin: 20px 0;">
+            <h3 style="margin-top: 0; color: #fff;">📊 Resumen de Tiempos:</h3>
+            <p><strong>⏱️ Tiempo Total: <span id="final-total-time"></span></strong></p>
+            <p>• Ejercicio 1 (Componentes): <span id="final-time-1"></span></p>
+            <p>• Ejercicio 2 (Modelos): <span id="final-time-2"></span></p>
+            <p>• Ejercicio 3 (Componentes Externos): <span id="final-time-3"></span></p>
+        </div>
+        <button class="btn" onclick="restartExercises()">🔄 Reiniciar Todos los Ejercicios</button>
+    </div>
+
+    <script>
+        // Variables globales
+        let startTime = new Date();
+        let exercise1EndTime = null;
+        let exercise2EndTime = null;
+        let exercise3EndTime = null;
+        let timerInterval;
+        let currentPage = 'start';
+        let matchedCount1 = 0;
+        let matchedCount2 = 0;
+        let matchedCount3 = 0;
+        let gameStarted = false;
+
+        // Elementos
+        const timerDisplay = document.getElementById('timer');
+        const pages = document.querySelectorAll('.page');
+
+        // Iniciar el juego
+        function startGame() {
+            gameStarted = true;
+            timerDisplay.style.display = 'block';
+            showPage(1);
+            startTimer();
+            initializePage1();
+        }
+
+        // Inicializar temporizador
+        function startTimer() {
+            startTime = new Date();
+            timerInterval = setInterval(() => {
+                const elapsedTime = new Date() - startTime;
+                const seconds = Math.floor(elapsedTime / 1000) % 60;
+                const minutes = Math.floor(elapsedTime / 1000 / 60);
+                timerDisplay.textContent = `Tiempo: ${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Formatear tiempo
+        function formatTime(milliseconds) {
+            const seconds = Math.floor(milliseconds / 1000) % 60;
+            const minutes = Math.floor(milliseconds / 1000 / 60);
+            return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // Cambiar página
+        function showPage(pageNumber) {
+            pages.forEach(page => page.classList.remove('active'));
+            if (pageNumber === 'start') {
+                document.getElementById('start-page').classList.add('active');
+                currentPage = 'start';
+            } else {
+                document.getElementById(`page${pageNumber}`).classList.add('active');
+                currentPage = pageNumber;
+            }
+        }
+
+        // Siguiente ejercicio
+        function nextExercise() {
+            document.getElementById('completion-message-1').style.display = 'none';
+            showPage(2);
+            initializePage2();
+        }
+
+        // Ir al ejercicio 3
+        function goToExercise3() {
+            document.getElementById('completion-message-2').style.display = 'none';
+            // Mantener el cronómetro activo para el ejercicio 3
+            showPage(3);
+            initializePage3();
+        }
+
+        // Mostrar resultados finales
+        function showFinalResults() {
+            document.getElementById('completion-message-3').style.display = 'none';
+            clearInterval(timerInterval); // Detener el cronómetro aquí
+            
+            const totalTime = formatTime(exercise3EndTime - startTime);
+            const exercise1Time = formatTime(exercise1EndTime - startTime);
+            const exercise2Time = formatTime(exercise2EndTime - exercise1EndTime);
+            const exercise3Time = formatTime(exercise3EndTime - exercise2EndTime);
+            
+            document.getElementById('final-total-time').textContent = totalTime;
+            document.getElementById('final-time-1').textContent = exercise1Time;
+            document.getElementById('final-time-2').textContent = exercise2Time;
+            document.getElementById('final-time-3').textContent = exercise3Time;
+            document.getElementById('completion-message-final').style.display = 'block';
+        }
+
+        // Reiniciar ejercicios
+        function restartExercises() {
+            // Reiniciar variables
+            matchedCount1 = 0;
+            matchedCount2 = 0;
+            matchedCount3 = 0;
+            exercise1EndTime = null;
+            exercise2EndTime = null;
+            exercise3EndTime = null;
+            gameStarted = false;
+            
+            // Ocultar cronómetro
+            timerDisplay.style.display = 'none';
+            clearInterval(timerInterval);
+            
+            // Ocultar todos los mensajes
+            document.getElementById('completion-message-1').style.display = 'none';
+            document.getElementById('completion-message-2').style.display = 'none';
+            document.getElementById('completion-message-3').style.display = 'none';
+            document.getElementById('completion-message-final').style.display = 'none';
+            
+            // Reiniciar página 1
+            document.querySelectorAll('#page1 .drop-zone').forEach(zone => {
+                zone.classList.remove('matched');
+                zone.textContent = '';
+                zone.style.backgroundColor = 'rgba(255, 255, 255, 0.8)';
+            });
+            document.querySelectorAll('#page1 .card').forEach(card => {
+                card.classList.remove('hidden');
+                card.style.display = 'flex';
+            });
+            
+            // Reiniciar página 2
+            document.querySelectorAll('#page2 .model-drop-zone').forEach(zone => {
+                zone.classList.remove('matched');
+                const label = zone.innerHTML.match(/<div[^>]*>([^<]+)<\/div>/);
+                if (label) {
+                    zone.removeChild(zone.lastChild);
+                }
+            });
+            document.querySelectorAll('#page2 .card').forEach(card => {
+                card.classList.remove('hidden', 'matched');
+                card.style.display = 'flex';
+            });
+
+            // Reiniciar página 3
+            document.querySelectorAll('#page3 .component-drop-zone').forEach(zone => {
+                zone.classList.remove('matched');
+                const placeholder = zone.querySelector('.component-name-placeholder');
+                if (placeholder) {
+                    placeholder.textContent = '';
+                }
+            });
+            document.querySelectorAll('#page3 .extra-card').forEach(card => {
+                card.classList.remove('hidden');
+                card.style.display = 'flex';
+            });
+            
+            // Volver a página de inicio
+            showPage('start');
+        }
+
+        // Inicializar página 1
+        function initializePage1() {
+            const cards = document.querySelectorAll('#page1 .card');
+            const dropZones = document.querySelectorAll('#page1 .drop-zone');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.dataset.label);
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('dragover');
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    const label = e.dataTransfer.getData('text/plain');
+
+                    if (label === zone.dataset.label && !zone.classList.contains('matched')) {
+                        zone.textContent = label;
+                        zone.classList.add('matched');
+                        matchedCount1++;
+
+                        const matchedCard = document.querySelector(`#page1 .card[data-label="${label}"]`);
+                        if (matchedCard) {
+                            matchedCard.classList.add('hidden');
+                        }
+
+                        if (matchedCount1 === dropZones.length) {
+                            exercise1EndTime = new Date();
+                            const exerciseTime = formatTime(exercise1EndTime - startTime);
+                            document.getElementById('time-exercise-1').textContent = exerciseTime;
+                            document.getElementById('completion-message-1').style.display = 'block';
+                        }
+                    } else if (!zone.classList.contains('matched')) {
+                        alert('¡Etiqueta incorrecta! Intenta de nuevo. 🤔');
+                    }
+                });
+            });
+        }
+
+        // Inicializar página 2
+        function initializePage2() {
+            const cards = document.querySelectorAll('#page2 .card');
+            const dropZones = document.querySelectorAll('#page2 .model-drop-zone');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.dataset.label);
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('dragover');
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    const label = e.dataTransfer.getData('text/plain');
+
+                    if (label === zone.dataset.label && !zone.classList.contains('matched')) {
+                        zone.innerHTML += `<div style="margin-top:10px; font-weight:bold; color:#4caf50; background-color:rgba(76,175,80,0.1); padding:8px; border-radius:15px;">${label}</div>`;
+                        zone.classList.add('matched');
+                        matchedCount2++;
+
+                        const matchedCard = document.querySelector(`#page2 .card[data-label="${label}"]`);
+                        if (matchedCard) {
+                            matchedCard.classList.add('matched', 'hidden');
+                        }
+
+                        if (matchedCount2 === dropZones.length) {
+                            exercise2EndTime = new Date();
+                            
+                            const totalTime = formatTime(exercise2EndTime - startTime);
+                            const exercise1Time = formatTime(exercise1EndTime - startTime);
+                            const exercise2Time = formatTime(exercise2EndTime - exercise1EndTime);
+                            
+                            document.getElementById('partial-total-time').textContent = totalTime;
+                            document.getElementById('partial-time-1').textContent = exercise1Time;
+                            document.getElementById('partial-time-2').textContent = exercise2Time;
+                            document.getElementById('completion-message-2').style.display = 'block';
+                        }
+                    } else if (!zone.classList.contains('matched')) {
+                        alert('¡Modelo incorrecto! Intenta de nuevo. 🤔');
+                    }
+                });
+            });
+        }
+
+        // Inicializar página 3 (Componentes Externos)
+        function initializePage3() {
+            const cards = document.querySelectorAll('#page3 .extra-card');
+            const dropZones = document.querySelectorAll('#page3 .component-drop-zone');
+
+            cards.forEach(card => {
+                card.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', card.dataset.label);
+                });
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('dragover');
+                });
+
+                zone.addEventListener('dragleave', () => {
+                    zone.classList.remove('dragover');
+                });
+
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('dragover');
+                    const label = e.dataTransfer.getData('text/plain');
+
+                    if (label === zone.dataset.label && !zone.classList.contains('matched')) {
+                        const placeholder = zone.querySelector('.component-name-placeholder');
+                        if (placeholder) {
+                            placeholder.textContent = label;
+                        }
+                        zone.classList.add('matched');
+                        matchedCount3++;
+
+                        const matchedCard = document.querySelector(`#page3 .extra-card[data-label="${label}"]`);
+                        if (matchedCard) {
+                            matchedCard.classList.add('hidden');
+                        }
+
+                        if (matchedCount3 === dropZones.length) {
+                            exercise3EndTime = new Date();
+                            
+                            setTimeout(() => {
+                                document.getElementById('completion-message-3').style.display = 'block';
+                            }, 500);
+                        }
+                    } else if (!zone.classList.contains('matched')) {
+                        alert('¡Componente incorrecto! Intenta de nuevo. 🤔');
+                    }
+                });
+            });
+        }
+
+        // Inicializar aplicación
+        window.onload = function() {
+            // La aplicación inicia en la página de bienvenida
+            // El cronómetro y los ejercicios solo se inicializan al presionar "Comenzar"
+            showPage('start');
+        };
+    </script>
+</body>
+</html>
